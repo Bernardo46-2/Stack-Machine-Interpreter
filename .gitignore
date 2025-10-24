@@ -1,0 +1,6 @@
+objs
+exec
+*.txt
+*.log
+*.o
+*.out
