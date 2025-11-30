@@ -4,13 +4,19 @@
 #include "../../utils/include/utils.h"
 
 enum error_type {
-    DIV_ERR,
+    NO_ERR,
     STACK_POP_ERR,
+    NOT_ENOUGH_OPERANDS_ERR,
+    DIV_ERR,
+    PRINT_EMPTY_STACK_ERR,
+    HALT_WITH_NON_EMPTY_STACK_ERR,
 };
 
 typedef struct {
     enum error_type type;
     size_t line;
 } error_t;
+
+extern const char* error_messages[];
 
 #endif

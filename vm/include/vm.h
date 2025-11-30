@@ -12,13 +12,12 @@
 #define VM_DEFAULT_LBLS_SIZE  8
 
 typedef struct {
-    size_t status;
-    error_t error;
+    error_t status;
     
     size_t pc;
     
-    int8_t* stack;
-    int8_t* mem;
+    int32_t* stack;
+    int32_t* mem;
     char** lables;
 
     size_t stack_cap;
@@ -32,6 +31,6 @@ typedef struct {
 
 vm_t* vm_new();
 void vm_delete(vm_t* vm);
-int vm_run(vm_t* vm, inst_t** insts);
+int vm_run(vm_t* vm, inst_t** insts, size_t insts_len);
 
 #endif

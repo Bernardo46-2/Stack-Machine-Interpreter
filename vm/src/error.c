@@ -1,6 +1,10 @@
 #include "../include/error.h"
 
 const char* error_messages[] = {
-    "Error: division by 0 at line: ",
-    "Error: tried to pop from an empty stack at line: ",
+    "No error.. shouldn't ever be printed.",
+    "tried to pop from an empty stack",
+    "not enough operands on the stack",
+    "division by 0",
+    "tried to print value from an empty stack",
+    "program halted with non empty stack,"
 };

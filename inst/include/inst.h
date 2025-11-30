@@ -32,6 +32,9 @@ enum inst_type {
     RET,
     PRINT,
     READ,
+
+    LABEL,
+    UHH
 };
 
 typedef struct {
@@ -39,12 +42,9 @@ typedef struct {
     size_t addr;
 } lbl_t;
 
-typedef union {
+typedef struct {
     enum inst_type type;
-    union {
-        size_t val;
-        lbl_t lbl;
-    } arg;
+    int32_t arg;
 } inst_t;
 
 #endif

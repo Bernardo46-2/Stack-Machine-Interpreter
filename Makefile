@@ -1,9 +1,9 @@
 CC       := gcc
-CFLAGS   := -Wall -Wextra -I. $(addprefix -I,$(wildcard */include))
+CFLAGS   := -Wall -Wextra -DDEBUG -I. $(addprefix -I,$(wildcard */include))
 OBJDIR   := objs
-TARGET   := exec
+TARGET   := main
 
-SRC      := $(wildcard */src/*.c) main.c
+SRC      := $(filter-out examples%, $(wildcard */src/*.c) main.c)
 OBJ      := $(patsubst %.c,$(OBJDIR)/%.o,$(SRC))
 
 all: $(TARGET)

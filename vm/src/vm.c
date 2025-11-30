@@ -2,17 +2,18 @@
 #include "../include/error.h"
 #include "../include/handlers.h"
 
+#include <stdio.h>
+
 vm_t* vm_new() {
     vm_t* vm = (vm_t*)malloc(sizeof(vm_t));
 
     *vm = (vm_t) {
-        .status = 0,
-        .error = (error_t) {},
+        .status = (error_t) { .type = NO_ERR },
         
         .pc = 0,
             
-        .stack = (int8_t*)malloc(VM_DEFAULT_STACK_SIZE * sizeof(int8_t)),
-        .mem = (int8_t*)malloc(VM_DEFAULT_MEM_SIZE * sizeof(int8_t)),
+        .stack = (int32_t*)malloc(VM_DEFAULT_STACK_SIZE * sizeof(int32_t)),
+        .mem = (int32_t*)malloc(VM_DEFAULT_MEM_SIZE * sizeof(int32_t)),
         .lables = (char**)malloc(VM_DEFAULT_LBLS_SIZE * sizeof(char*)),
         
         .stack_cap = VM_DEFAULT_STACK_SIZE,
@@ -23,7 +24,7 @@ vm_t* vm_new() {
         .mem_len = 0,
         .lables_len = 0
     };
-        
+
     return vm;
 }
 
@@ -36,9 +37,11 @@ void vm_delete(vm_t* vm) {
     free(vm);
 }
 
-static size_t (*insts_handlers[24])(vm_t*, inst_t*) = {
+static int32_t (*insts_handlers[26])(vm_t*, inst_t*) = {
     push_h,
     pop_h,
+    add_h,
+    sub_h,
     mul_h,
     div_h,
     mod_h,
@@ -62,21 +65,33 @@ static size_t (*insts_handlers[24])(vm_t*, inst_t*) = {
     call_h,
     ret_h,
     print_h,
-    read_h
+    read_h,
+
+    label_h,
+    uhh_h,
 };
 
-int vm_run(vm_t* vm, inst_t** insts) {
-    while(insts[vm->pc]->type != HALT) {
-        insts_handlers[insts[vm->pc]->type](vm, insts[vm->pc]);
+int vm_run(vm_t* vm, inst_t** insts, size_t insts_len) {
+    int halt = 0;
+    
+    while(!halt && vm->status.type == NO_ERR && vm->pc < insts_len) {
+#ifdef DEBUG
+        printf("running inst: %zu\n", vm->pc);
+#endif
         
-        if(vm->status != 0)
-            break;
+        insts_handlers[insts[vm->pc]->type](vm, insts[vm->pc]);
+        halt = insts[vm->pc]->type == HALT;
+
+#ifdef DEBUG
+        printf("finished inst: %zu\n", vm->pc);
+        printf("\n");
+#endif
         
         vm->pc++;
     }
 
-    // TODO: print peut-être le message d'erreur
-    // - le faire ici ou après le retour de la fonction
+    if(vm->status.type != NO_ERR)
+        printf("ERROR: %s at line: %zu\n", error_messages[vm->status.type], vm->status.line+1);
     
-    return vm->status;
+    return vm->status.type;
 }
