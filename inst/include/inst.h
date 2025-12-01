@@ -31,6 +31,7 @@ enum inst_type {
     CALL,
     RET,
     PRINT,
+    PRINTC,
     READ,
 
     LABEL,
@@ -44,7 +45,10 @@ typedef struct {
 
 typedef struct {
     enum inst_type type;
-    int32_t arg;
+    union {
+        int32_t i;
+        char* s;
+    } arg;
 } inst_t;
 
 #endif

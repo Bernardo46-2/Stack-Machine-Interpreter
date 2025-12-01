@@ -10,6 +10,9 @@ enum error_type {
     DIV_ERR,
     PRINT_EMPTY_STACK_ERR,
     HALT_WITH_NON_EMPTY_STACK_ERR,
+    UNEXPECTED_INSTRUCTION,
+    NON_EXISTANT_ADDRESS,
+    TTY_NOT_INITIALIZED,
 };
 
 typedef struct {

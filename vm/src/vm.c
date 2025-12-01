@@ -13,16 +13,16 @@ vm_t* vm_new() {
         .pc = 0,
             
         .stack = (int32_t*)malloc(VM_DEFAULT_STACK_SIZE * sizeof(int32_t)),
-        .mem = (int32_t*)malloc(VM_DEFAULT_MEM_SIZE * sizeof(int32_t)),
-        .lables = (char**)malloc(VM_DEFAULT_LBLS_SIZE * sizeof(char*)),
+        .heap = (heap_entry**)malloc(VM_DEFAULT_MEM_SIZE * sizeof(heap_entry*)),
+        .labels = (char**)malloc(VM_DEFAULT_LBLS_SIZE * sizeof(char*)),
         
         .stack_cap = VM_DEFAULT_STACK_SIZE,
-        .mem_cap = VM_DEFAULT_MEM_SIZE,
-        .lables_cap = VM_DEFAULT_LBLS_SIZE,
+        .heap_cap = VM_DEFAULT_MEM_SIZE,
+        .labels_cap = VM_DEFAULT_LBLS_SIZE,
             
         .stack_len = 0,
-        .mem_len = 0,
-        .lables_len = 0
+        .heap_len = 0,
+        .labels_len = 0
     };
 
     return vm;
@@ -30,14 +30,16 @@ vm_t* vm_new() {
 
 void vm_delete(vm_t* vm) {
     free(vm->stack);
-    free(vm->mem);
-    for(size_t i = 0; i < vm->lables_len; i++)
-        free(vm->lables[i]);
-    free(vm->lables);
+    for(size_t i = 0; i < vm->labels_len; i++)
+        free(vm->heap[i]);
+    free(vm->heap);
+    for(size_t i = 0; i < vm->labels_len; i++)
+        free(vm->labels[i]);
+    free(vm->labels);
     free(vm);
 }
 
-static int32_t (*insts_handlers[26])(vm_t*, inst_t*) = {
+static int32_t (*insts_handlers[27])(vm_t*, inst_t*) = {
     push_h,
     pop_h,
     add_h,
@@ -65,25 +67,38 @@ static int32_t (*insts_handlers[26])(vm_t*, inst_t*) = {
     call_h,
     ret_h,
     print_h,
+    printc_h,
     read_h,
 
     label_h,
     uhh_h,
 };
 
+heap_entry* vm_search_heap(vm_t* vm, char* addr) {
+    for(size_t i = 0; i < vm->heap_len; i++)
+        if(strcmp(vm->heap[i]->addr, addr) == 0)
+            return vm->heap[i];
+    return NULL;
+}
+
 int vm_run(vm_t* vm, inst_t** insts, size_t insts_len) {
     int halt = 0;
+    tty = fopen("/dev/tty", "r");
+    if (!tty) {
+        perror("fopen");
+        exit(1);
+    }
     
     while(!halt && vm->status.type == NO_ERR && vm->pc < insts_len) {
 #ifdef DEBUG
-        printf("running inst: %zu\n", vm->pc);
+        printf("running inst: %d\n", vm->pc);
 #endif
         
         insts_handlers[insts[vm->pc]->type](vm, insts[vm->pc]);
         halt = insts[vm->pc]->type == HALT;
 
 #ifdef DEBUG
-        printf("finished inst: %zu\n", vm->pc);
+        printf("finished inst: %d\n", vm->pc);
         printf("\n");
 #endif
         

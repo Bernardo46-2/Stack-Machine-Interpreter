@@ -51,6 +51,10 @@ inline int is_number(char c) {
     return '0' <= c && c <= '9';
 }
 
+inline int is_letter(char c) {
+    return ('A' <= c && c <= 'Z') || ('a' <= c && c <= 'z') || c == '_';
+}
+
 int all(int (*p)(char), char* s) {
     while(*s) {
         if(!p(*s)) return 0;

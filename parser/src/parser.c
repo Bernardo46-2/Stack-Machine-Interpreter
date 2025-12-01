@@ -1,6 +1,8 @@
 #include "../include/parser.h"
 #include "../../utils/include/utils.h"
+#include "../../vm/include/error.h"
 
+#include <error.h>
 #include <stdio.h>
 
 lbl_t** parse_labels(char** lines, size_t len, size_t* lbls_len) {
@@ -39,6 +41,11 @@ lbl_t** parse_labels(char** lines, size_t len, size_t* lbls_len) {
                     lbl_t* lbl = (lbl_t*)malloc(sizeof(lbl_t));
                     lbl->addr = i;
                     lbl->name = lines[i] + start;
+
+                    j = start;
+                    while(is_letter(lines[i][j]) || is_number(lines[i][j]))
+                        j++;
+                    lines[i][j] = '\0';
                         
                     lbls = vec_push(lbls, lbls_len, &lbls_cap, sizeof(lbl_t*), &lbl);
                 } else {
@@ -108,6 +115,8 @@ static enum inst_type get_type(char* str, int* has_arg) {
         type = RET;
     } else if(!strcmp(str, "PRINT")) {
         type = PRINT;
+    } else if(!strcmp(str, "PRINTC")) {
+        type = PRINTC;
     } else if(!strcmp(str, "READ")) {
         type = READ;
     } else if(!strcmp(str, "LABEL")) {
@@ -141,12 +150,23 @@ static inst_t* parse_inst(char* str, lbl_t** lbls, size_t lbls_len) {
     inst->type = get_type(command, &has_arg);
     
     if(has_arg) {
-        if(all(is_number, str + i)) {
-            inst->arg = atoi(str + i);
-            if(inst->type == JMP || inst->type == JZ || inst->type == JNZ || inst->type == CALL)
-                inst-> arg /= 4;
+        if(inst->type == JMP || inst->type == JZ || inst->type == JNZ || inst->type == CALL) {
+            if(all(is_number, str + i)) {
+                inst->arg.i = atoi(str + i);
+                inst->arg.i = inst->arg.i / 4 - 1;
+            } else {
+                for(size_t k = 0; k < lbls_len; k++) {
+                    if(strcmp(lbls[k]->name, str + i) == 0) {
+                        inst->arg.i = lbls[k]->addr;
+                    }
+                }
+            }
         } else if(inst->type == UHH) {
-            // TODO: lancer l'erreur
+            printf("ERROR: %s at line: %zu\n", error_messages[UNEXPECTED_INSTRUCTION], i+1);
+        } else if(inst->type == LOAD || inst->type == STORE) {
+            inst->arg.s = str + i;
+        } else if(all(is_number, str + i)) {
+            inst->arg.i = atoi(str + i);
         }
     }
 

@@ -20,6 +20,7 @@ void* vec_pop(void* vec, size_t* len, size_t val_size);
 int sstreq(char* s1, char* s2);
 int is_space(char c);
 int is_number(char c);
+int is_letter(char c);
 int all(int (*p)(char), char* s);
 
 #endif
