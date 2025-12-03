@@ -4,3 +4,4 @@ exec
 *.log
 *.o
 *.out
+main
