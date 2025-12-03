@@ -10,4 +10,5 @@ const char* error_messages[] = {
     "unexpected instruction",
     "address does not exist",
     "tty was not initialized",
+    "index out of bounds",
 };

@@ -94,14 +94,18 @@ int vm_run(vm_t* vm, inst_t** insts, size_t insts_len) {
         printf("running inst: %d\n", vm->pc);
 #endif
         
-        insts_handlers[insts[vm->pc]->type](vm, insts[vm->pc]);
         halt = insts[vm->pc]->type == HALT;
+        insts_handlers[insts[vm->pc]->type](vm, insts[vm->pc]);
+            
+        if(vm->pc > insts_len || vm-> pc < 0) {
+            vm->status = (error_t) { .type = INDEX_OUT_OF_BOUNDS, .line = vm->pc };
+            break;
+        }
 
 #ifdef DEBUG
         printf("finished inst: %d\n", vm->pc);
         printf("\n");
 #endif
-        
         vm->pc++;
     }
 

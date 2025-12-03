@@ -13,6 +13,7 @@ enum error_type {
     UNEXPECTED_INSTRUCTION,
     NON_EXISTANT_ADDRESS,
     TTY_NOT_INITIALIZED,
+    INDEX_OUT_OF_BOUNDS,
 };
 
 typedef struct {

@@ -292,7 +292,7 @@ int32_t ge_h(vm_t* vm, inst_t* inst) {
 }
 
 int32_t call_h(vm_t* vm, inst_t* inst) {
-    vec_push(vm->stack, &vm->stack_len, &vm->stack_cap, sizeof vm->pc, &vm->pc);
+    vm->stack = vec_push(vm->stack, &vm->stack_len, &vm->stack_cap, sizeof vm->pc, &vm->pc);
     vm->pc = inst->arg.i;
     
     return 0;
@@ -340,6 +340,7 @@ int32_t read_h(vm_t* vm, inst_t* inst) {
 
     if(!tty) {
         vm->status = (error_t) { .type = TTY_NOT_INITIALIZED, .line = vm->pc };
+        return 0;
     }
     
     fscanf(tty, "%d", &x);

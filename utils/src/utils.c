@@ -1,4 +1,5 @@
 #include "../include/utils.h"
+#include <stdio.h>
 
 void* vec_push(void* vec, size_t* len, size_t* size, size_t val_size, void* value) {
     if(*len + 1 > *size) {
@@ -6,7 +7,6 @@ void* vec_push(void* vec, size_t* len, size_t* size, size_t val_size, void* valu
         if(new_vec == NULL) return NULL;
         
         memcpy(new_vec, vec, *len * val_size);
-        free(vec);
         vec = new_vec;
         (*size) *= 2;
     }
@@ -19,8 +19,6 @@ void* vec_push(void* vec, size_t* len, size_t* size, size_t val_size, void* valu
     
     return vec;
 }
-
-#include <stdio.h>
 
 void* vec_pop(void* vec, size_t* len, size_t val_size) {
     if(*len == 0) return NULL;

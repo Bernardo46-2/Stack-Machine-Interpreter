@@ -155,10 +155,16 @@ static inst_t* parse_inst(char* str, lbl_t** lbls, size_t lbls_len) {
                 inst->arg.i = atoi(str + i);
                 inst->arg.i = inst->arg.i / 4 - 1;
             } else {
+                int found = 0;
                 for(size_t k = 0; k < lbls_len; k++) {
                     if(strcmp(lbls[k]->name, str + i) == 0) {
                         inst->arg.i = lbls[k]->addr;
+                        found = 1;
                     }
+                }
+
+                if(!found) {
+                    printf("ERROR: did not find label\n");
                 }
             }
         } else if(inst->type == UHH) {

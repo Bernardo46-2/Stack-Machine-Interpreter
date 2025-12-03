@@ -1,5 +1,5 @@
 CC       := gcc
-CFLAGS   := -Wall -Wextra -I. $(addprefix -I,$(wildcard */include))
+CFLAGS   := -Wall -I. $(addprefix -I,$(wildcard */include))
 OBJDIR   := objs
 TARGET   := main
 
